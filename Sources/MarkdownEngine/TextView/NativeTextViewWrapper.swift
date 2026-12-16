@@ -94,10 +94,10 @@ public struct NativeTextViewWrapper: NSViewRepresentable {
     /// drag handling. See `EditorFileDrop`.
     public var fileDrop: EditorFileDrop?
 
-    /// Fires when the user clicks a `[[Name]]` link. The argument is the
-    /// resolved opaque identifier (or the display name when no resolver
-    /// was supplied).
-    public var onLinkClick: ((String) -> Void)?
+    /// Fires when the user clicks a `[[Name]]` link, with the resolved opaque
+    /// identifier (or the display name when no resolver was supplied) and the
+    /// modifier keys held for the click, so ⌘-click can open it elsewhere.
+    public var onLinkClick: ((_ link: String, _ modifiers: NSEvent.ModifierFlags) -> Void)?
     /// Fires whenever the caret rect inside an active wiki-link changes,
     /// so embedders can position a follow-the-caret UI.
     public var onCaretRectChange: ((CGRect) -> Void)?
@@ -180,7 +180,7 @@ public struct NativeTextViewWrapper: NSViewRepresentable {
         isFocused: Binding<Bool>? = nil,
         onPasteImage: ((NSPasteboard) -> String?)? = nil,
         fileDrop: EditorFileDrop? = nil,
-        onLinkClick: ((String) -> Void)? = nil,
+        onLinkClick: ((_ link: String, _ modifiers: NSEvent.ModifierFlags) -> Void)? = nil,
         onCaretRectChange: ((CGRect) -> Void)? = nil,
         onTextMutation: ((MarkdownTextMutation) -> Void)? = nil,
         onBuildContextMenu: ((NSMenu, NSRange) -> NSMenu)? = nil,

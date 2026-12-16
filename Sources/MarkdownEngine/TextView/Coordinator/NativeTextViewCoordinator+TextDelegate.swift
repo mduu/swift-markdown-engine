@@ -984,11 +984,13 @@ extension NativeTextViewCoordinator {
         // Record that the delegate ran this press, so mouseDown's fallback knows
         // AppKit didn't drop the dispatch.
         (textView as? NativeTextView)?.linkClickDidFire = true
+        // Read now: the callback below runs after the click has passed.
+        let modifiers = NSApp.currentEvent?.modifierFlags.intersection(.deviceIndependentFlagsMask) ?? []
         // Edit zone: a click on the outer ~30% of a link's first/last visible char places the caret
         // just outside the markers (before '[[' / '[' , after ']]' / ')') to reveal the source for
         // editing instead of navigating. Applies to both wiki links [[…]] and web links [text](url).
-        // Editable views only — read-only links must stay navigable.
-        if textView.isEditable, let storage = textView.textStorage {
+        // Editable views only — read-only links must stay navigable. A ⌘-click always opens.
+        if textView.isEditable, !modifiers.contains(.command), let storage = textView.textStorage {
             var linkRange = NSRange(location: NSNotFound, length: 0)
             let editZoneMinNameLength = 3   // 1–2 char names stay fully clickable for navigation
             if storage.attribute(.link, at: charIndex, longestEffectiveRange: &linkRange,
@@ -1026,7 +1028,7 @@ extension NativeTextViewCoordinator {
         (textView as? NativeTextView)?.linkClickDidNavigate = true
         self.isWikiLinkActive = false
         DispatchQueue.main.async {
-            self.onLinkClick?(target)
+            self.onLinkClick?(target, modifiers)
         }
         return true
     }

@@ -150,7 +150,7 @@ public final class NativeTextViewCoordinator: NSObject, NSTextViewDelegate {
     var headerController: ScrollingHeaderController?
     var layoutBridge: LayoutBridge?
     var layoutDelegate: MarkdownLayoutManagerDelegate?
-    var onLinkClick: ((String) -> Void)?
+    var onLinkClick: ((String, NSEvent.ModifierFlags) -> Void)?
     var onCaretRectChange: ((CGRect) -> Void)?
     var onTextMutation: ((MarkdownTextMutation) -> Void)?
     /// Embedder hook to build the right-click menu (the engine ships none). Gets the
@@ -386,7 +386,7 @@ public final class NativeTextViewCoordinator: NSObject, NSTextViewDelegate {
          fontName: String,
          fontSize: CGFloat,
          isWikiLinkActive: Binding<Bool>,
-         onLinkClick: ((String) -> Void)?,
+         onLinkClick: ((String, NSEvent.ModifierFlags) -> Void)?,
          onInlineSelectionChange: ((InlineSelectionState?) -> Void)?) {
         _text = text
         self.fontName = fontName
